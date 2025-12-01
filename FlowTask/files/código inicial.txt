@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>FlowTask — Vanilla (Ícones SVG + Visual)</title>
+<style>
+  :root{
+    --bg:#f3f6fb;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --accent:#111827;
+    --glass: rgba(255,255,255,0.72);
+    --radius:18px;
+    --shadow-lg: 0 10px 30px rgba(16,24,40,0.08);
+    --glass-border: rgba(16,24,40,0.04);
+    --primary-grad: linear-gradient(90deg,#4f46e5,#06b6d4);
+    --success:#16a34a;
+    --danger:#ef4444;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+
+  html,body{height:100%; margin:0; background:linear-gradient(180deg,var(--bg),#eef2f7); color:var(--accent);}
+  .wrap{max-width:1100px; margin:28px auto; padding:20px;}
+  header{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;}
+  h1{font-size:28px; margin:0; background:linear-gradient(90deg,#0f172a,#374151); -webkit-background-clip:text; color:transparent; font-weight:700;}
+  .controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+
+  /* base */
+  .btn{
+    display:inline-flex; gap:8px; align-items:center; justify-content:center;
+    padding:9px 14px; border-radius:999px; border:none; cursor:pointer;
+    background:var(--primary-grad); color:white; box-shadow: 0 6px 18px rgba(99,102,241,0.12);
+    transition: transform .14s ease, box-shadow .14s, opacity .12s;
+    font-weight:600; font-size:14px;
+  }
+  .btn:active{transform:translateY(1px) scale(.997)}
+  .btn.ghost{background:transparent; color:var(--accent); border:1px solid var(--glass-border); box-shadow:none; border-radius:12px; padding:8px 10px;}
+  .btn.small{padding:6px 10px; font-size:13px; border-radius:10px;}
+  .icon {width:16px;height:16px; display:inline-block; vertical-align:middle; fill:currentColor;}
+  .icon-lg{width:20px;height:20px;}
+
+  /* header */
+  .card{background:var(--card); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow-lg); border:1px solid var(--glass-border);}
+  .pomodoro{display:flex; align-items:center; gap:18px;}
+  .timer{font-weight:900; font-size:34px; letter-spacing:1px; color:#0b1220;}
+  .timer-sub{font-size:13px; color:var(--muted); margin-top:2px;}
+
+  /* layout */
+  .main{display:grid; grid-template-columns: 1fr; gap:14px; margin-top:14px;}
+  .task{padding:14px; border-radius:14px; display:flex; gap:12px; align-items:flex-start; border:1px solid rgba(15,23,42,0.03); background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.9)); box-shadow: 0 6px 18px rgba(12,18,25,0.04); transition: transform .16s, box-shadow .16s; }
+  .task:hover{transform:translateY(-4px); box-shadow:0 14px 40px rgba(12,18,25,0.06)}
+  .left{width:44px; text-align:center; display:flex; align-items:flex-start; flex-direction:column;}
+  .checkbox{width:36px;height:36px;border-radius:10px;border:1px solid rgba(12,18,25,0.06); display:flex; align-items:center; justify-content:center; cursor:pointer; background:transparent; transition:background .12s, transform .12s;}
+  .checkbox.checked{background:linear-gradient(90deg,#34d399,#10b981); color:white; transform:scale(1.03);}
+  .title{font-size:16px; margin:0; font-weight:700; color:#0f172a;}
+  .title.completed{text-decoration:line-through; color:rgba(15,23,42,0.45); font-weight:600;}
+  .desc{margin:8px 0 0 0; color:var(--muted); font-size:14px; max-width:76%;}
+  .meta{display:flex; gap:8px; margin-top:10px; align-items:center; flex-wrap:wrap;}
+  .badge{padding:6px 10px; border-radius:999px; font-size:13px; font-weight:700; display:inline-flex; gap:8px; align-items:center; box-shadow: 0 6px 18px rgba(2,6,23,0.03);}
+  .badge.high{background:linear-gradient(90deg,#fee2e2,#fecaca); color:#88181d; border:1px solid rgba(136,24,29,0.06);}
+  .badge.medium{background:linear-gradient(90deg,#fff7ed,#ffedd5); color:#78350f; border:1px solid rgba(120,53,15,0.05);}
+  .badge.low{background:linear-gradient(90deg,#ecfdf5,#d1fae5); color:#065f46; border:1px solid rgba(6,95,70,0.05);}
+
+  .task-actions{margin-left:auto; display:flex; gap:8px; align-items:center;}
+  .action-btn{background:transparent;border:none; cursor:pointer; padding:8px; border-radius:10px; transition:background .12s; color:#374151;}
+  .action-btn:hover{background:rgba(2,6,23,0.04);}
+
+  /* banner de foco */
+  .focus-banner{background:linear-gradient(90deg,#fffbeb,#fff1c2); border-radius:12px; padding:10px; color:#92400e; border:1px solid #fde68a; display:flex; justify-content:space-between; align-items:center;}
+
+
+  .empty{text-align:center; padding:28px; color:var(--muted);}
+
+
+  .modal-backdrop{position:fixed; inset:0; background:rgba(2,6,23,0.35); display:none; align-items:center; justify-content:center; z-index:60; padding:18px;}
+  .modal{background:var(--card); border-radius:12px; padding:18px; width:min(760px,98%); box-shadow:0 20px 60px rgba(2,6,23,0.2); border:1px solid var(--glass-border);}
+  label{font-size:13px; color:var(--muted); display:block; margin-bottom:6px;}
+  input[type="text"], textarea, select{width:100%; padding:10px; border-radius:10px; border:1px solid rgba(15,23,42,0.06); font-size:14px; background:white; color:var(--accent);}
+  textarea{min-height:100px; resize:vertical;}
+  .modal-foot{display:flex; gap:8px; justify-content:flex-end; margin-top:12px;}
+
+  /* lista do lixo */
+  .trash-list{display:grid; gap:10px; max-height:360px; overflow:auto; padding-right:6px; margin-top:12px;}
+
+  
+  @media (max-width:720px){
+    header{flex-direction:column; align-items:flex-start;}
+    .task{flex-direction:column; align-items:stretch;}
+    .task-actions{margin-left:0; margin-top:10px;}
+    .desc{max-width:100%;}
+  }
+</style>
+</head>
+<body>
+
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M11 11V5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
+    <symbol id="icon-rotate" viewBox="0 0 24 24"><path d="M7.11 8.53A7 7 0 1112 19v-2a5 5 0 100-10c-.38 0-.75.03-1.11.09L9 9H5V5l2.11 3.53z"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M12 5c-7 0-11 7-11 7s4 7 11 7 11-7 11-7-4-7-11-7zm0 11a4 4 0 110-8 4 4 0 010 8z"/></symbol>
+    <symbol id="icon-eye-off" viewBox="0 0 24 24"><path d="M2 2l20 20-1.4 1.4L16.6 17A11 11 0 0112 19C5 19 1 12 1 12c.9-1.5 2.2-3.1 3.8-4.4L.6 3.4 2 2zM12 7a5 5 0 014.9 4H12V7z"/></symbol>
+    <symbol id="icon-archive" viewBox="0 0 24 24"><path d="M3 3v4h18V3H3zm2 6v10a2 2 0 002 2h10a2 2 0 002-2V9H5zm6 3h4v2h-4v-2z"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M6 7h12l-1 14a2 2 0 01-2 2H9a2 2 0 01-2-2L6 7zm3-4h6l1 2H8L9 3z"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.42l-2.34-2.34a1 1 0 00-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M17 3l4 4-8.5 8.5-4.5 1.5 1.5-4.5L17 3z"/></symbol>
+    <symbol id="icon-pin-off" viewBox="0 0 24 24"><path d="M2 3l19 19-1.4 1.4L3.4 4.4 2 3z"/></symbol>
+    <symbol id="icon-scissors" viewBox="0 0 24 24"><path d="M9.5 11.5l6-6L17 4l-6 6L6 3 4 5l5.5 5.5L4 16l2 2 5.5-5.5 6 6 2-2-6-6z"/></symbol>
+    <symbol id="icon-zap" viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5 1.5-1.5L9 14l9.5-9.5z"/></symbol>
+    <symbol id="icon-circle" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/></symbol>
+    <symbol id="icon-restore" viewBox="0 0 24 24"><path d="M12 5V2L8 6l4 4V7a5 5 0 110 10 5 5 0 01-4.9-4H6a7 7 0 007 7 7 7 0 000-14z"/></symbol>
+  </svg>
+
+  <div class="wrap">
+    <header>
+      <h1>FlowTask</h1>
+      <div class="controls">
+        <button id="btnNew" class="btn"><svg class="icon" aria-hidden><use href="#icon-plus"></use></svg> Nova Tarefa</button>
+        <button id="btnShowCompleted" class="btn ghost small"><svg class="icon" aria-hidden><use href="#icon-eye"></use></svg> Mostrar Concluídas</button>
+        <button id="btnTrash" class="btn ghost small"><svg class="icon" aria-hidden><use href="#icon-archive"></use></svg> Lixeira <span id="trashCount" style="margin-left:6px;"></span></button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <div class="pomodoro">
+          <div>
+            <div class="timer" id="pomTime">25:00</div>
+            <div class="timer-sub" id="pomSub">Foco — Ciclo 1</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="pomToggle" class="btn small"><svg class="icon" id="pomIcon"><use href="#icon-play"></use></svg></button>
+            <button id="pomReset" class="btn small ghost"><svg class="icon"><use href="#icon-rotate"></use></svg></button>
+          </div>
+        </div>
+        <div style="color:var(--muted); font-size:14px;">Sem dependências · salva localmente</div>
+      </div>
+    </section>
+
+    <main class="main" id="taskArea">
+      <div id="focusBanner" class="focus-banner" style="display:none;">
+        <div>Modo Foco ativo — mostrando apenas a tarefa selecionada</div>
+        <div><button id="exitFocus" class="btn small ghost"><svg class="icon"><use href="#icon-rotate"></use></svg> Sair do Foco</button></div>
+      </div>
+
+      <div id="list"></div>
+
+      <div id="emptyMsg" class="empty" style="display:none;">
+        <h3>Nenhuma tarefa encontrada</h3>
+        <p>Adicione uma nova tarefa para começar.</p>
+      </div>
+    </main>
+  </div>
+
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Nova Tarefa</h3>
+      <div style="margin-top:12px;">
+        <label for="inputTitle">Título</label>
+        <input id="inputTitle" type="text" placeholder="Título da tarefa..." />
+      </div>
+      <div style="margin-top:10px;">
+        <label for="inputDesc">Descrição (opcional)</label>
+        <textarea id="inputDesc" placeholder="Descrição..."></textarea>
+      </div>
+      <div style="margin-top:10px;">
+        <label for="inputPriority">Prioridade</label>
+        <select id="inputPriority">
+          <option value="high">🔴 Alta</option>
+          <option value="medium" selected>🟡 Média</option>
+          <option value="low">🟢 Baixa</option>
+        </select>
+      </div>
+      <div class="modal-foot">
+        <button id="modalCancel" class="btn ghost small">Cancelar</button>
+        <button id="modalSave" class="btn">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="divBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <h3>Dividir Tarefa</h3>
+      <div style="margin-top:10px;">
+        <label>Quantas partes?</label>
+        <select id="divParts">
+          <option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option>
+        </select>
+      </div>
+      <div id="divNamesContainer" style="margin-top:12px;"></div>
+      <div style="margin-top:12px;font-size:13px;color:var(--muted);">Prévia das tarefas que serão criadas:</div>
+      <div id="divPreview" style="margin-top:8px;"></div>
+      <div class="modal-foot">
+        <button id="divCancel" class="btn ghost small">Cancelar</button>
+        <button id="divConfirm" class="btn">Dividir</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="trashBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Lixeira</h3>
+        <div><button id="emptyTrash" class="btn small ghost">Esvaziar Lixeira</button></div>
+      </div>
+      <div class="trash-list" id="trashList"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button id="closeTrash" class="btn ghost small">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+
+
+const STORAGE_KEY = 'flowtask_v2_data';
+let state = {
+  tasks: [],
+  trashed: [],
+  showCompleted: false,
+  focusMode: false,
+  focusTaskId: null,
+  editingId: null,
+  dividingId: null,
+  pomodoro: { minutes: 25, seconds: 0, isActive: false, isBreak: false, cycle: 1 }
+};
+
+const refs = {
+  btnNew: document.getElementById('btnNew'),
+  modalBackdrop: document.getElementById('modalBackdrop'),
+  modalTitle: document.getElementById('modalTitle'),
+  inputTitle: document.getElementById('inputTitle'),
+  inputDesc: document.getElementById('inputDesc'),
+  inputPriority: document.getElementById('inputPriority'),
+  modalCancel: document.getElementById('modalCancel'),
+  modalSave: document.getElementById('modalSave'),
+  list: document.getElementById('list'),
+  emptyMsg: document.getElementById('emptyMsg'),
+  btnShowCompleted: document.getElementById('btnShowCompleted'),
+  btnTrash: document.getElementById('btnTrash'),
+  trashCount: document.getElementById('trashCount'),
+  trashBackdrop: document.getElementById('trashBackdrop'),
+  trashList: document.getElementById('trashList'),
+  closeTrash: document.getElementById('closeTrash'),
+  emptyTrashBtn: document.getElementById('emptyTrash'),
+  divBackdrop: document.getElementById('divBackdrop'),
+  divParts: document.getElementById('divParts'),
+  divNamesContainer: document.getElementById('divNamesContainer'),
+  divPreview: document.getElementById('divPreview'),
+  divCancel: document.getElementById('divCancel'),
+  divConfirm: document.getElementById('divConfirm'),
+  focusBanner: document.getElementById('focusBanner'),
+  exitFocus: document.getElementById('exitFocus'),
+  pomTime: document.getElementById('pomTime'),
+  pomSub: document.getElementById('pomSub'),
+  pomToggle: document.getElementById('pomToggle'),
+  pomIcon: document.getElementById('pomIcon'),
+  pomReset: document.getElementById('pomReset')
+};
+
+function loadState(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){
+    try{ const parsed = JSON.parse(raw); state = {...state, ...parsed}; } catch(e){}
+  }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+/* audio */
+function playSound(freq=440,dur=0.12,type='sine'){ try{ const ctx = new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(); const g=ctx.createGain(); o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(0.25,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur); o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+dur);}catch(e){}}
+function playCompletionSound(){ setTimeout(()=>playSound(523,0.15),0); setTimeout(()=>playSound(659,0.15),120); setTimeout(()=>playSound(784,0.18),240); }
+function playActionSound(){ playSound(820,0.08,'square'); }
+function playDeleteSound(){ setTimeout(()=>playSound(380,0.12),0); setTimeout(()=>playSound(260,0.12),90); }
+
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function createTask(title,desc,priority){ return { id: uid(), title: title.trim(), description:(desc||'').trim(), priority: priority||'medium', completed:false, pinned:false, createdAt:new Date().toISOString() }; }
+
+
+function openNewModal(){ state.editingId = null; refs.modalTitle.textContent='Nova Tarefa'; refs.inputTitle.value=''; refs.inputDesc.value=''; refs.inputPriority.value='medium'; refs.modalBackdrop.style.display='flex'; refs.inputTitle.focus(); }
+function openEditModal(id){ const t = state.tasks.find(x=>x.id===id); if(!t) return; state.editingId = id; refs.modalTitle.textContent='Editar Tarefa'; refs.inputTitle.value=t.title; refs.inputDesc.value=t.description||''; refs.inputPriority.value=t.priority||'medium'; refs.modalBackdrop.style.display='flex'; refs.inputTitle.focus(); }
+function closeModal(){ refs.modalBackdrop.style.display='none'; state.editingId = null; }
+
+function saveModal(){
+  const title = refs.inputTitle.value.trim();
+  if(!title){ alert('Insira um título'); refs.inputTitle.focus(); return; }
+  const desc = refs.inputDesc.value.trim();
+  const pri = refs.inputPriority.value;
+  if(state.editingId){
+    const t = state.tasks.find(x=>x.id===state.editingId); if(!t) return;
+    t.title = title; t.description = desc; t.priority = pri; playActionSound();
+  } else {
+    const t = createTask(title,desc,pri); state.tasks.push(t); playActionSound();
+  }
+  closeModal(); saveState(); renderAll();
+}
+
+
+function toggleComplete(id){
+  const t = state.tasks.find(x=>x.id===id); if(!t) return;
+  t.completed = !t.completed; if(t.completed){ playCompletionSound(); } else playActionSound();
+  saveState(); renderAll();
+}
+function togglePin(id){ const t = state.tasks.find(x=>x.id===id); if(!t) return; t.pinned = !t.pinned; playActionSound(); saveState(); renderAll(); }
+function moveToTrash(id){
+  const idx = state.tasks.findIndex(x=>x.id===id); if(idx===-1) return;
+  const [t] = state.tasks.splice(idx,1); t.deletedAt = new Date().toISOString(); state.trashed.push(t); playDeleteSound(); if(state.focusMode && state.focusTaskId===id) exitFocusMode(); saveState(); renderAll();
+}
+function restoreFromTrash(id){ const idx = state.trashed.findIndex(x=>x.id===id); if(idx===-1) return; const [t]=state.trashed.splice(idx,1); delete t.deletedAt; state.tasks.push(t); playActionSound(); saveState(); renderAll(); }
+function permanentlyDelete(id){ const idx = state.trashed.findIndex(x=>x.id===id); if(idx===-1) return; state.trashed.splice(idx,1); playDeleteSound(); saveState(); renderAll(); }
+function emptyTrash(){ if(!confirm('Esvaziar a lixeira?')) return; state.trashed=[]; playDeleteSound(); saveState(); renderAll(); }
+
+
+function openDivisionModal(taskId){
+  const t = state.tasks.find(x=>x.id===taskId); if(!t) return; state.dividingId = taskId; refs.divParts.value='3'; buildDivInputs(3,t.title); refs.divBackdrop.style.display='flex';
+}
+function buildDivInputs(parts, baseTitle){
+  refs.divNamesContainer.innerHTML=''; for(let i=0;i<parts;i++){
+    const wrap = document.createElement('div'); wrap.style.marginBottom='10px';
+    const label = document.createElement('label'); label.textContent = `Parte ${i+1}`;
+    const input = document.createElement('input'); input.type='text'; input.value = `${baseTitle} - Parte ${i+1}`; input.style.marginTop='6px'; input.style.padding='8px'; input.style.borderRadius='8px'; input.style.width='100%'; input.style.border='1px solid rgba(15,23,42,0.06)';
+    input.addEventListener('input', renderDivPreview);
+    wrap.appendChild(label); wrap.appendChild(input); refs.divNamesContainer.appendChild(wrap);
+  }
+  renderDivPreview();
+}
+function renderDivPreview(){ refs.divPreview.innerHTML=''; const inputs = refs.divNamesContainer.querySelectorAll('input'); inputs.forEach(i=>{ const p = document.createElement('div'); p.style.marginBottom='6px'; p.style.color='#374151'; p.textContent = '• ' + (i.value || '(sem nome)'); refs.divPreview.appendChild(p); }); }
+function closeDivModal(){ refs.divBackdrop.style.display='none'; state.dividingId = null; refs.divNamesContainer.innerHTML=''; refs.divPreview.innerHTML=''; }
+function confirmDivide(){
+  const inputs = Array.from(refs.divNamesContainer.querySelectorAll('input'));
+  if(!inputs.length) return;
+  if(inputs.some(i=>!i.value.trim())){ alert('Preencha todos os nomes antes de dividir.'); return; }
+  const t = state.tasks.find(x=>x.id===state.dividingId); if(!t) return;
+  playActionSound();
+  const newTasks = inputs.map(i=>({ id: uid(), title: i.value.trim(), description:'', priority: t.priority, completed:false, pinned:false, createdAt:new Date().toISOString() }));
+  state.tasks = state.tasks.filter(x=>x.id!==t.id).concat(newTasks);
+  closeDivModal(); saveState(); renderAll();
+}
+
+/* foco */
+function enterFocusMode(id){ state.focusMode=true; state.focusTaskId = id; playActionSound(); renderAll(); }
+function exitFocusMode(){ state.focusMode=false; state.focusTaskId=null; playActionSound(); renderAll(); }
+
+
+function sortTasks(arr){
+  const order = { high:3, medium:2, low:1 };
+  return arr.slice().sort((a,b)=>{
+    if(a.pinned && !b.pinned) return -1;
+    if(!a.pinned && b.pinned) return 1;
+    if(!a.completed && b.completed) return -1;
+    if(a.completed && !b.completed) return 1;
+    return order[b.priority]-order[a.priority];
+  });
+}
+
+
+function renderAll(){
+  refs.trashCount.textContent = state.trashed.length ? `(${state.trashed.length})` : '';
+  refs.focusBanner.style.display = state.focusMode ? 'block' : 'none';
+
+  let visible = state.tasks;
+  if(state.focusMode && state.focusTaskId) visible = visible.filter(x=>x.id===state.focusTaskId);
+  else if(!state.showCompleted) visible = visible.filter(x=>!x.completed);
+  visible = sortTasks(visible);
+
+  refs.list.innerHTML='';
+  if(visible.length===0){ refs.emptyMsg.style.display='block'; } else { refs.emptyMsg.style.display='none'; }
+
+  visible.forEach(t=>{
+    const el = document.createElement('div'); el.className='task';
+
+    const left = document.createElement('div'); left.className='left';
+    const chk = document.createElement('button'); chk.className='checkbox' + (t.completed ? ' checked' : '');
+    chk.title = t.completed ? 'Marcar como pendente' : 'Marcar como concluída';
+    chk.addEventListener('click', ()=> toggleComplete(t.id));
+    const chkIcon = document.createElementNS('http://www.w3.org/2000/svg','svg'); chkIcon.setAttribute('class','icon-lg'); chkIcon.setAttribute('viewBox','0 0 24 24');
+    chkIcon.innerHTML = t.completed ? '<use href="#icon-check"></use>' : '<use href="#icon-circle"></use>';
+    chk.appendChild(chkIcon);
+    left.appendChild(chk);
+
+ 
+    const main = document.createElement('div'); main.style.flex='1';
+    const head = document.createElement('div'); head.style.display='flex'; head.style.justifyContent='space-between'; head.style.alignItems='flex-start';
+    const h3 = document.createElement('h3'); h3.className = 'title' + (t.completed ? ' completed' : ''); h3.textContent = t.title;
+    const actions = document.createElement('div'); actions.className='task-actions';
+
+ 
+    const btnEdit = makeIconButton('icon-edit','Editar',()=> openEditModal(t.id));
+    const btnPin = makeIconButton('icon-pin','Fixar',()=> togglePin(t.id)); if(t.pinned) btnPin.querySelector('svg').classList.add('active');
+    const btnDiv = makeIconButton('icon-scissors','Dividir',()=> openDivisionModal(t.id));
+    const btnFocus = makeIconButton('icon-zap','Focar',()=> enterFocusMode(t.id));
+    const btnTrash = makeIconButton('icon-trash','Mover para lixeira',()=> moveToTrash(t.id));
+
+    actions.appendChild(btnEdit); actions.appendChild(btnPin); actions.appendChild(btnDiv); if(!t.completed) actions.appendChild(btnFocus); actions.appendChild(btnTrash);
+
+    head.appendChild(h3); head.appendChild(actions);
+    main.appendChild(head);
+
+    if(t.description){ const p = document.createElement('p'); p.className='desc'; p.textContent = t.description; main.appendChild(p); }
+
+    const meta = document.createElement('div'); meta.className='meta';
+    const badge = document.createElement('span'); badge.className='badge ' + (t.priority==='high'?'high':t.priority==='medium'?'medium':'low');
+    badge.textContent = t.priority==='high' ? 'Alta' : t.priority==='medium' ? 'Média' : 'Baixa';
+    meta.appendChild(badge);
+    if(t.pinned){ const b2 = document.createElement('span'); b2.className='badge'; b2.style.background='linear-gradient(90deg,#e0f2fe,#dbeafe)'; b2.style.color='#075985'; b2.textContent='Fixado'; meta.appendChild(b2); }
+
+    main.appendChild(meta);
+
+    el.appendChild(left); el.appendChild(main);
+    refs.list.appendChild(el);
+  });
+
+  renderTrashList();
+}
+
+
+function makeIconButton(iconId, title, onClick){
+  const btn = document.createElement('button'); btn.className='action-btn'; btn.title = title; btn.addEventListener('click', onClick);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('class','icon'); svg.setAttribute('viewBox','0 0 24 24');
+  svg.innerHTML = `<use href="#${iconId}"></use>`;
+  btn.appendChild(svg);
+  return btn;
+}
+
+
+function renderTrashList(){
+  refs.trashList.innerHTML='';
+  if(!state.trashed.length){ const e = document.createElement('div'); e.className='empty'; e.textContent='A lixeira está vazia.'; refs.trashList.appendChild(e); return; }
+  state.trashed.slice().reverse().forEach(item=>{
+    const row = document.createElement('div'); row.className='card'; row.style.display='flex'; row.style.justifyContent='space-between'; row.style.alignItems='center';
+    const left = document.createElement('div'); const t = document.createElement('div'); t.style.fontWeight='700'; t.textContent=item.title; left.appendChild(t); if(item.description){ const s = document.createElement('div'); s.style.color='var(--muted)'; s.style.fontSize='13px'; s.textContent = item.description; left.appendChild(s); }
+    const right = document.createElement('div');
+    const btnR = document.createElement('button'); btnR.className='btn small'; btnR.style.marginRight='6px'; btnR.textContent='Restaurar'; btnR.addEventListener('click', ()=> restoreFromTrash(item.id));
+    const btnD = document.createElement('button'); btnD.className='btn small ghost'; btnD.textContent='Deletar'; btnD.addEventListener('click', ()=> permanentlyDelete(item.id));
+    right.appendChild(btnR); right.appendChild(btnD);
+    row.appendChild(left); row.appendChild(right); refs.trashList.appendChild(row);
+  });
+}
+
+
+let pomInterval = null;
+function startPomInterval(){
+  if(pomInterval) clearInterval(pomInterval);
+  pomInterval = setInterval(()=>{
+    if(!state.pomodoro.isActive) return;
+    const p = state.pomodoro;
+    if(p.seconds === 0){
+      if(p.minutes === 0){
+        playCompletionSound();
+        const newIsBreak = !p.isBreak;
+        p.isBreak = newIsBreak;
+        p.isActive = false;
+        p.cycle = newIsBreak ? p.cycle : p.cycle + 1;
+        p.minutes = newIsBreak ? 5 : 25; p.seconds = 0;
+        updatePomUI(); saveState(); return;
+      } else { p.minutes -= 1; p.seconds = 59; }
+    } else { p.seconds -= 1; }
+    updatePomUI();
+  },1000);
+}
+function updatePomUI(){
+  const p = state.pomodoro;
+  refs.pomTime.textContent = String(p.minutes).padStart(2,'0') + ':' + String(p.seconds).padStart(2,'0');
+  refs.pomSub.textContent = (p.isBreak ? 'Pausa' : 'Foco') + ' — Ciclo ' + p.cycle;
+  const icon = p.isActive ? '#icon-pause' : '#icon-play';
+  refs.pomIcon.querySelector('use').setAttribute('href', icon);
+  refs.pomToggle.title = p.isActive ? 'Pausar' : 'Iniciar';
+}
+function togglePom(){ state.pomodoro.isActive = !state.pomodoro.isActive; playActionSound(); saveState(); updatePomUI(); }
+function resetPom(){ state.pomodoro = {minutes:25, seconds:0, isActive:false, isBreak:false, cycle:1}; playActionSound(); saveState(); updatePomUI(); }
+
+
+refs.btnNew.addEventListener('click', openNewModal);
+refs.modalCancel.addEventListener('click', closeModal);
+refs.modalSave.addEventListener('click', saveModal);
+
+refs.btnShowCompleted.addEventListener('click', ()=>{
+  state.showCompleted = !state.showCompleted;
+  refs.btnShowCompleted.innerHTML = (state.showCompleted ? '<svg class="icon"><use href="#icon-eye-off"></use></svg> Ocultar Concluídas' : '<svg class="icon"><use href="#icon-eye"></use></svg> Mostrar Concluídas');
+  saveState(); renderAll();
+});
+
+refs.btnTrash.addEventListener('click', ()=> { refs.trashBackdrop.style.display='flex'; renderTrashList(); });
+refs.closeTrash.addEventListener('click', ()=> refs.trashBackdrop.style.display='none');
+refs.emptyTrashBtn.addEventListener('click', emptyTrash);
+
+refs.divCancel.addEventListener('click', closeDivModal);
+refs.divParts.addEventListener('change', ()=>{ const val = parseInt(refs.divParts.value); const baseTitle = (state.tasks.find(t=>t.id===state.dividingId)||{title:'Tarefa'}).title; buildDivInputs(val, baseTitle); });
+refs.divConfirm.addEventListener('click', confirmDivide);
+
+refs.exitFocus.addEventListener('click', exitFocusMode);
+
+refs.pomToggle.addEventListener('click', togglePom);
+refs.pomReset.addEventListener('click', resetPom);
+
+
+refs.modalBackdrop.addEventListener('click', (e)=>{ if(e.target === refs.modalBackdrop) closeModal(); });
+refs.divBackdrop.addEventListener('click', (e)=>{ if(e.target === refs.divBackdrop) closeDivModal(); });
+refs.trashBackdrop.addEventListener('click', (e)=>{ if(e.target === refs.trashBackdrop) refs.trashBackdrop.style.display='none'; });
+
+
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'n' && !refs.modalBackdrop.style.display) openNewModal();
+  if(e.key === 'Escape'){ closeModal(); closeDivModal(); refs.trashBackdrop.style.display='none'; }
+});
+
+
+loadState();
+updatePomUI();
+renderAll();
+startPomInterval();
+</script>
+</body>
+</html>
